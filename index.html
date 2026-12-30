@@ -4,17 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#12060a" />
+    <!-- 告诉浏览器本页是深色页面：部分国内浏览器（含 Via）据此把工具栏/状态栏切成深色 -->
+    <meta name="color-scheme" content="dark" />
+    <!-- 各家手机浏览器读取工具栏/状态栏颜色的非标准声明 -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="msapplication-navbutton-color" content="#12060a" />
     <meta name="browsermode" content="application" />
     <meta name="full-screen" content="yes" />
     <meta name="x5-fullscreen" content="true" />
+    <!-- PWA：加到主屏幕后打开可全屏（无浏览器上下栏） -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="玄武盒子" />
     <link rel="apple-touch-icon" href="/icon.svg" />
     <title>玄武盒子</title>
     <script>
+      // 只有前台商城首屏才用深色底；后台 /admin 保持默认浅色，不受影响
       try {
         if (!/^\/admin(?:$|\/)/.test(location.pathname)) document.documentElement.classList.add("shop-boot");
       } catch (e) {}
@@ -26,7 +31,9 @@
         color: #d9a86a; letter-spacing: .12em;
         font: 15px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
       }
+      /* ===== 以下仅前台商城生效 ===== */
       html.shop-boot { background: #12060a; color-scheme: dark; }
+      /* 覆盖 Tailwind 默认的 body 白底，避免首屏白闪；只覆盖颜色，不影响自定义背景图 */
       html.shop-boot body {
         margin: 0;
         background-color: #12060a !important;
@@ -35,18 +42,10 @@
       }
       html.shop-boot #root { min-height: 100vh; min-height: 100dvh; }
       html.shop-boot #boot { min-height: 100vh; min-height: 100dvh; }
-      html.shop-boot #vl {
-        position: fixed; top: 0; left: 0;
-        width: 3px; height: 3px;
-        background: #000;
-        z-index: 2147483647;
-        pointer-events: none;
-      }
     </style>
   </head>
   <body>
     <div id="root"><div id="boot">玄武盒子 · 加载中…</div></div>
-    <div id="vl" aria-hidden="true"></div>
     <script type="module" src="/src/web/main.tsx"></script>
   </body>
 </html>
