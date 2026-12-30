@@ -1,0 +1,19 @@
+{
+  "name": "玄武盒子",
+  "short_name": "玄武盒子",
+  "description": "自动发货 · 安全快捷",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12060a",
+  "theme_color": "#12060a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
