@@ -96,13 +96,21 @@ function fail(c: Context, f: Fail) {
 }
 
 shop.post("/coupons/check", async (c) => {
+  const s = await getSettings(c.get("platform").db);
+  if (s.coupon_enabled !== "1") return c.json({ error: "优惠码功能未开启" }, 400);
   const { code, product_id } = await c.req.json<{ code: string; product_id: number }>();
   const r = await checkCoupon(reqCtx(c), String(code || ""), toInt(product_id));
   return isFail(r) ? fail(c, r) : c.json(r);
 });
 
 shop.post("/orders", async (c) => {
-  const r = await placeOrder(reqCtx(c), await c.req.json<OrderInput>());
+  const body = await c.req.json<OrderInput>();
+  // 后台没开优惠码时，忽略下单请求里携带的优惠码
+  if (body.coupon) {
+    const s = await getSettings(c.get("platform").db);
+    if (s.coupon_enabled !== "1") body.coupon = "";
+  }
+  const r = await placeOrder(reqCtx(c), body);
   return isFail(r) ? fail(c, r) : c.json({ order_no: r.order_no, token: r.token });
 });
 

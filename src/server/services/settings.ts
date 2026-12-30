@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS = {
   turnstile_enabled: "0",
   turnstile_site_key: "",
   turnstile_secret_key: "",
+  // 前台商品详情页是否显示「优惠码」输入框（默认关闭，在系统设置里开启）
+  coupon_enabled: "0",
   // 限时访问门禁
   gate_enabled: "0",
   gate_code: "",
@@ -59,6 +61,7 @@ export const PUBLIC_KEYS = [
   "theme",
   "turnstile_enabled",
   "turnstile_site_key",
+  "coupon_enabled",
 ] as const;
 
 /** 允许后台修改的键 */

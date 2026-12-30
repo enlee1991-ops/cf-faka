@@ -51,8 +51,27 @@ export function createApp(getPlatform: (c: any) => Platform, schemaKey: (c: any)
         scope: "/",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#12060a",
-        theme_color: "#12060a",
+        background_color: "#0d0d1a",
+        theme_color: "#0d0d1a",
+        icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+      }),
+      200,
+      { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=3600" },
+    ),
+  );
+
+  // 后台专属 PWA manifest：手机上「添加到主屏幕」后，桌面图标点开直接进后台（独立窗口、无地址栏）
+  app.get("/admin.webmanifest", (c) =>
+    c.body(
+      JSON.stringify({
+        name: "玄武盒子 · 后台",
+        short_name: "玄武后台",
+        start_url: "/admin",
+        scope: "/",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#ffffff",
+        theme_color: "#ffffff",
         icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
       }),
       200,

@@ -93,7 +93,7 @@ export function applyTheme(t: Theme) {
 
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   const setDark = () => {
-    // 用户手动点过日/夜/跟随系统切换时以用户选择为准；没选过才按后台主题设置
+    // 用户手动点过日/夜切换时以用户选择为准；没选过才按后台主题设置
     let saved: string | null = null;
     try {
       saved = localStorage.getItem("faka_theme");
@@ -101,12 +101,11 @@ export function applyTheme(t: Theme) {
     const dark =
       saved === "dark" ? true
       : saved === "light" ? false
-      : saved === "auto" ? media.matches
       : t.mode === "dark" || (t.mode === "auto" && media.matches);
     root.classList.toggle("dark", dark);
   };
   setDark();
-  // 始终监听系统深浅色变化：偏好为「跟随系统」或后台设为 auto 时都能实时跟上
+  // 后台主题设为「跟随系统」时，系统深浅色变化要实时跟上
   media.addEventListener("change", setDark);
 
   let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;

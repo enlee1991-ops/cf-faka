@@ -117,14 +117,16 @@ export default function ProductPage() {
   };
 
   const soldOut = p.stock <= 0 || (hasOptions && !!option && option.stock <= 0);
+  // 优惠码输入框：后台「系统设置 → 优惠券」开关控制，默认关闭不显示
+  const couponOn = info?.site.coupon_enabled === "1";
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <div className="space-y-6 lg:col-span-3">
         <Card className="overflow-hidden py-0">
-          <div className="bg-muted aspect-video">
-            {p.cover ? <img src={p.cover} alt="" onError={(e) => (e.currentTarget.style.visibility = "hidden")} className="size-full object-cover" /> : (
-              <div className="flex size-full items-center justify-center"><Package className="text-muted-foreground size-14" /></div>
+          <div className="bg-muted flex h-56 items-center justify-center sm:h-72">
+            {p.cover ? <img src={p.cover} alt="" onError={(e) => (e.currentTarget.style.visibility = "hidden")} className="max-h-full max-w-full object-contain" /> : (
+              <div className="flex size-full items-center justify-center"><Package className="text-muted-foreground size-12" /></div>
             )}
           </div>
         </Card>
@@ -255,12 +257,14 @@ export default function ProductPage() {
             <Field label="查询密码（可选）" hint="设置后，凭联系方式查询订单时需要输入此密码">
               <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </Field>
-            <Field label="优惠码（可选）">
-              <div className="flex gap-2">
-                <Input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponInfo(null); }} placeholder="输入优惠码" />
-                <Button variant="outline" onClick={checkCoupon}><TicketPercent />使用</Button>
-              </div>
-            </Field>
+            {couponOn && (
+              <Field label="优惠码（可选）">
+                <div className="flex gap-2">
+                  <Input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponInfo(null); }} placeholder="输入优惠码" />
+                  <Button variant="outline" onClick={checkCoupon}><TicketPercent />使用</Button>
+                </div>
+              </Field>
+            )}
             {total > 0 && (
               <Field label="支付方式">
                 {info?.channels.length ? (

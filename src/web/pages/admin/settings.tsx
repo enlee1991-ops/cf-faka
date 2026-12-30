@@ -105,6 +105,20 @@ export default function SettingsPage() {
       </Card>
       <Card>
         <CardHeader>
+          <CardTitle>优惠券</CardTitle>
+          <CardDescription>
+            关闭时，前台商品详情页不显示「优惠码」输入框，下单接口也会忽略优惠码；开启后买家才能填码抵扣。
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-3">
+            <Switch checked={s.coupon_enabled === "1"} onCheckedChange={(v) => setS({ ...s, coupon_enabled: v ? "1" : "0" })} />
+            在前台商品详情页显示优惠码输入框
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
           <CardTitle>限时访问门禁</CardTitle>
           <CardDescription>
             开启后，买家访问商城需输入访问口令。修改口令会立即使所有旧链接和 Cookie 失效；到期后自动关闭；一键禁止可紧急封禁全部浏览。
