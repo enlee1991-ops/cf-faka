@@ -26,9 +26,9 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     api<SiteInfo>("/api/site")
       .then((d) => {
         setInfo(d);
-        document.title = d.site.site_name || "发卡商城";
+        document.title = d.site.site_name || "玄武盒子";
       })
-      .catch(() => setInfo({ site: { site_name: "发卡商城" }, channels: [] }));
+      .catch(() => setInfo({ site: { site_name: "玄武盒子" }, channels: [] }));
 
   useEffect(() => {
     load();

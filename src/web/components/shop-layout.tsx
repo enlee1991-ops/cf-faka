@@ -18,7 +18,7 @@ export function ShopLayout() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2 font-semibold">
             {site?.logo ? <img src={site.logo} className="size-7 rounded" /> : <ShoppingBag className="size-5" />}
-            <span>{site?.site_name || "发卡商城"}</span>
+            <span>{site?.site_name || "玄武盒子"}</span>
           </Link>
           <nav className="flex items-center gap-6">
             <NavLink to="/" end className={nav}>
