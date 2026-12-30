@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
@@ -19,7 +19,12 @@
       // 只有前台商城首屏才用深色（含 dark 类，让顶部导航/卡片一上来就是深色，避免加载时是灰白顶栏）
       // 后台 /admin 保持默认浅色，不受影响
       try {
-        if (!/^\/admin(?:$|\/)/.test(location.pathname)) document.documentElement.classList.add("shop-boot", "dark");
+        if (!/^\/admin(?:$|\/)/.test(location.pathname)) {
+          document.documentElement.classList.add("shop-boot");
+          var saved = null;
+          try { saved = localStorage.getItem("faka_theme"); } catch (e2) {}
+          if (saved !== "light") document.documentElement.classList.add("dark");
+        }
       } catch (e) {}
     </script>
     <style>
@@ -49,14 +54,20 @@
           radial-gradient(100% 70% at 50% 100%, rgba(90, 16, 18, .55), transparent 70%),
           #12060a;
       }
-      /* Via 取「视图左上角 1px」当工具栏颜色：钉一个 3×3 深红取色点（亮度接近 DD 的 #14142a，色相跟本页一致） */
+      /* Via 取「视图左上角 1px」当工具栏颜色：钉一个 3×3 的深蓝取色点（与 DD 站一致，Via 能上色） */
       html.shop-boot #vl {
         position: fixed; top: 0; left: 0;
         width: 3px; height: 3px;
-        background: #2b1016;
+        background: #14142a;
         z-index: 2147483647;
         pointer-events: none;
       }
+      /* 日间模式下的启动页（与切换后的浅色页面一致） */
+      html.shop-boot:not(.dark) { background: #f5f6fa; color-scheme: light; }
+      html.shop-boot:not(.dark) body { background-color: #f5f6fa !important; }
+      html.shop-boot:not(.dark) #boot { background: #f5f6fa; }
+      html.shop-boot:not(.dark) #boot .boot-title { color: #1f2328; }
+      html.shop-boot:not(.dark) #boot .boot-sub { color: #6b7280; }
     </style>
   </head>
   <body>
@@ -72,3 +83,4 @@
     <script type="module" src="/src/web/main.tsx"></script>
   </body>
 </html>
+

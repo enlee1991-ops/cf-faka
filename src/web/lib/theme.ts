@@ -92,7 +92,15 @@ export function applyTheme(t: Theme) {
   root.style.setProperty("--radius", `${t.radius}rem`);
 
   const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const setDark = () => root.classList.toggle("dark", t.mode === "dark" || (t.mode === "auto" && media.matches));
+  const setDark = () => {
+    // 用户手动点过日/夜切换时以用户选择为准；没选过才按后台主题设置
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("faka_theme");
+    } catch {}
+    const dark = saved ? saved === "dark" : t.mode === "dark" || (t.mode === "auto" && media.matches);
+    root.classList.toggle("dark", dark);
+  };
   setDark();
   if (t.mode === "auto") media.addEventListener("change", setDark);
 

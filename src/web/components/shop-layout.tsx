@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { Search, ShoppingBag } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useSite } from "@/lib/site";
 import { applyTheme, parseTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function ShopLayout() {
               <Search className="size-4" />
               订单查询
             </NavLink>
+            <ThemeToggle />
           </nav>
         </div>
       </header>
