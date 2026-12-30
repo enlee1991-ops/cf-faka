@@ -3,15 +3,17 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { ShopLayout } from "@/components/shop-layout";
-import { AdminLayout } from "@/components/admin-layout";
 import { Empty } from "@/components/common";
 import { SiteProvider } from "@/lib/site";
 import HomePage from "@/pages/shop/home";
-import ProductPage from "@/pages/shop/product";
-import OrderPage from "@/pages/shop/order";
-import QueryPage from "@/pages/shop/query";
 import "./index.css";
 
+// 除首页外全部按需加载（首屏 JS 更小 → 手机上打开更快）
+const ProductPage = lazy(() => import("@/pages/shop/product"));
+const OrderPage = lazy(() => import("@/pages/shop/order"));
+const QueryPage = lazy(() => import("@/pages/shop/query"));
+
+const AdminLayout = lazy(() => import("@/components/admin-layout").then((m) => ({ default: m.AdminLayout })));
 const LoginPage = lazy(() => import("@/pages/admin/login"));
 const DashboardPage = lazy(() => import("@/pages/admin/dashboard"));
 const CategoriesPage = lazy(() => import("@/pages/admin/categories"));
@@ -31,11 +33,15 @@ const NotifyPage = lazy(() => import("@/pages/admin/notify"));
 const UpstreamPage = lazy(() => import("@/pages/admin/upstream"));
 const ProductSetupPage = lazy(() => import("@/pages/admin/product-setup"));
 
+const Loading = () => (
+  <div className="text-muted-foreground py-24 text-center text-sm">加载中…</div>
+);
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <SiteProvider>
       <BrowserRouter>
-        <Suspense fallback={null}>
+        <Suspense fallback={<Loading />}>
           <Routes>
             <Route element={<ShopLayout />}>
               <Route index element={<HomePage />} />

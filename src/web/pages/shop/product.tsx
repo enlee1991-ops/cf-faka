@@ -198,10 +198,14 @@ export default function ProductPage() {
                     const out = o.stock <= 0;
                     return (
                       <button key={o.id} type="button" disabled={out} onClick={() => setOptionId(o.id)}
-                        className={cn("flex flex-col items-start rounded-md border px-3 py-2 text-left text-sm transition-colors",
-                          optionId === o.id ? "border-primary bg-primary/5 ring-primary ring-1" : "hover:bg-accent", out && "cursor-not-allowed opacity-50")}>
+                        className={cn("flex flex-col items-start rounded-xl border px-3 py-2 text-left text-sm transition-colors",
+                          // 选中态：主色实心 + 柔光晕（借异次元 .sku.is-primary）
+                          optionId === o.id
+                            ? "border-transparent bg-primary text-primary-foreground shadow-[0_4px_14px_rgba(233,69,96,0.26)]"
+                            : "hover:border-primary/60 hover:bg-primary/5",
+                          out && "cursor-not-allowed opacity-50")}>
                         <span className="font-medium">{o.name}</span>
-                        <span className="text-muted-foreground text-xs">{yuan(o.price)} · {out ? "已售罄" : o.stock >= 999999 ? "有货" : `库存 ${o.stock}`}</span>
+                        <span className={cn("text-xs", optionId === o.id ? "text-primary-foreground/80" : "text-muted-foreground")}>{yuan(o.price)} · {out ? "已售罄" : o.stock >= 999999 ? "有货" : `库存 ${o.stock}`}</span>
                       </button>
                     );
                   })}
@@ -215,7 +219,7 @@ export default function ProductPage() {
                     const out = a.stock <= 0;
                     const on = addonIds.includes(a.id);
                     return (
-                      <label key={a.id} className={cn("flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm", on && "border-primary bg-primary/5", out && "cursor-not-allowed opacity-50")}>
+                      <label key={a.id} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-colors", on ? "border-primary bg-primary/10" : "hover:border-primary/60 hover:bg-primary/5", out && "cursor-not-allowed opacity-50")}>
                         <Checkbox disabled={out} checked={on} onCheckedChange={(v) => setAddonIds((ids) => (v ? [...ids, a.id] : ids.filter((x) => x !== a.id)))} />
                         <span className="flex-1">{a.name}</span>
                         <span className="text-muted-foreground">{out ? "已售罄" : `+${yuan(a.price)}`}</span>
