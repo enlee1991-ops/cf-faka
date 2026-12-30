@@ -56,11 +56,16 @@ const ICON: Record<ThemeMode, typeof Sun> = { light: Sun, dark: Moon, auto: Moni
 
 /** 日间 / 夜间 / 跟随系统 三态切换按钮（仿 DD 与异次元发卡右上角那个圆按钮） */
 export function ThemeToggle({ className }: { className?: string }) {
-  const [mode, setMode] = useState<ThemeMode>(() => {
-    const saved = readPref();
-    if (saved) return saved;
-    return document.documentElement.classList.contains("dark") ? "dark" : "light";
-  });
+  const [mode, setMode] = useState<ThemeMode>(() => readPref() ?? "dark");
+
+  // 页面主题可能被后台设置或 applyTheme 改写，监听 <html> 的 class 变化，保证按钮图标/文字始终和页面一致
+  useEffect(() => {
+    const sync = () => setMode(readPref() ?? (document.documentElement.classList.contains("dark") ? "dark" : "light"));
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
 
   // 「跟随系统」时，系统切换深浅色要实时跟上
   useEffect(() => {
