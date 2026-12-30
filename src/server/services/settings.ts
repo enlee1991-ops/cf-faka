@@ -22,6 +22,11 @@ export const DEFAULT_SETTINGS = {
   turnstile_enabled: "0",
   turnstile_site_key: "",
   turnstile_secret_key: "",
+  // 限时访问门禁
+  gate_enabled: "0",
+  gate_code: "",
+  gate_expires_at: "", // 到期时间戳（秒），空 = 永久
+  gate_kill: "0", // 一键禁止浏览（紧急封禁所有人）
   // 供货 API 总开关
   supply_api_enabled: "0",
   // 防爆破（始终开启，可调整频率）

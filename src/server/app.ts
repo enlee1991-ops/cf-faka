@@ -5,6 +5,7 @@ import { admin } from "./routes/admin";
 import { shop } from "./routes/shop";
 import { supplyApi } from "./routes/supply-api";
 import { storefront } from "./theme/storefront";
+import { gateMiddleware } from "./services/gate";
 
 export function createApp(getPlatform: (c: any) => Platform, schemaKey: (c: any) => object) {
   const app = new Hono<AppEnv>();
@@ -13,7 +14,8 @@ export function createApp(getPlatform: (c: any) => Platform, schemaKey: (c: any)
     const platform = getPlatform(c);
     await ensureSchema(platform.db, schemaKey(c));
     c.set("platform", platform);
-    await next();
+    const res = await gateMiddleware(c, next);
+    if (res) return res;
   });
 
   app.onError((err, c) => {

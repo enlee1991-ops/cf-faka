@@ -10,6 +10,26 @@ import { Field, ImageInput, PageHeader, SimpleSelect } from "@/components/common
 import { api } from "@/lib/api";
 import { useSite } from "@/lib/site";
 
+function randomCode(len = 8) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+function tsToLocal(v: string) {
+  const n = parseInt(v || "0", 10);
+  if (!n) return "";
+  const d = new Date(n * 1000);
+  const pad = (x: number) => String(x).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function localToTs(v: string) {
+  if (!v) return "";
+  const t = new Date(v).getTime();
+  return Number.isNaN(t) ? "" : String(Math.floor(t / 1000));
+}
 export default function SettingsPage() {
   const { reload: reloadSite } = useSite();
   const [s, setS] = useState<Record<string, string> | null>(null);
@@ -81,6 +101,31 @@ export default function SettingsPage() {
           <p className="text-muted-foreground text-xs sm:col-span-2">
             本地测试可使用官方测试密钥：Site Key <code>1x00000000000000000000AA</code>、Secret Key <code>1x0000000000000000000000000000000AA</code>（总是通过）。
           </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>限时访问门禁</CardTitle>
+          <CardDescription>
+            开启后，买家访问商城需输入访问口令。修改口令会立即使所有旧链接和 Cookie 失效；到期后自动关闭；一键禁止可紧急封禁全部浏览。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="flex items-center gap-3 sm:col-span-2">
+            <Switch checked={s.gate_enabled === "1"} onCheckedChange={(v) => setS({ ...s, gate_enabled: v ? "1" : "0" })} />开启限时访问
+          </div>
+          <Field label="访问口令" hint="买家可带 ?key=口令 进入，或在前台输入" className="sm:col-span-2">
+            <div className="flex gap-2">
+              <Input value={s.gate_code} onChange={set("gate_code")} placeholder="留空则无法进入，建议点生成" />
+              <Button variant="outline" onClick={() => setS({ ...s, gate_code: randomCode(8) })}>生成</Button>
+            </div>
+          </Field>
+          <Field label="有效期" hint="到点自动关闭，留空为永久">
+            <Input type="datetime-local" value={tsToLocal(s.gate_expires_at)} onChange={(e) => setS({ ...s, gate_expires_at: localToTs(e.target.value) })} />
+          </Field>
+          <div className="flex items-center gap-3">
+            <Switch checked={s.gate_kill === "1"} onCheckedChange={(v) => setS({ ...s, gate_kill: v ? "1" : "0" })} />一键禁止浏览（紧急封禁）
+          </div>
         </CardContent>
       </Card>
       <Card>
