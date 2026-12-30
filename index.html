@@ -4,57 +4,70 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#12060a" />
-    <!-- 告诉浏览器本页是深色页面：部分国内浏览器（含 Via）据此把工具栏/状态栏切成深色 -->
     <meta name="color-scheme" content="dark" />
-    <!-- 各家手机浏览器读取工具栏/状态栏颜色的非标准声明 -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="msapplication-navbutton-color" content="#12060a" />
     <meta name="browsermode" content="application" />
     <meta name="full-screen" content="yes" />
     <meta name="x5-fullscreen" content="true" />
-    <!-- PWA：加到主屏幕后打开可全屏（无浏览器上下栏） -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="玄武盒子" />
     <link rel="apple-touch-icon" href="/icon.svg" />
     <title>玄武盒子</title>
     <script>
-      // 只有前台商城首屏才用深色底；后台 /admin 保持默认浅色，不受影响
+      // 只有前台商城首屏才用深色（含 dark 类，让顶部导航/卡片一上来就是深色，避免加载时是灰白顶栏）
+      // 后台 /admin 保持默认浅色，不受影响
       try {
-        if (!/^\/admin(?:$|\/)/.test(location.pathname)) document.documentElement.classList.add("shop-boot");
+        if (!/^\/admin(?:$|\/)/.test(location.pathname)) document.documentElement.classList.add("shop-boot", "dark");
       } catch (e) {}
     </script>
     <style>
       #boot {
         min-height: 100vh; min-height: 100dvh;
         display: flex; align-items: center; justify-content: center;
-        color: #d9a86a; letter-spacing: .12em;
-        font: 15px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font: 14px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
       }
+      #boot .boot-title { font-size: 22px; letter-spacing: .3em; color: #f0d9a8; text-indent: .3em; }
+      #boot .boot-sub { margin-top: 10px; font-size: 12px; letter-spacing: .2em; color: #9c7a54; text-indent: .2em; }
       /* ===== 以下仅前台商城生效 ===== */
-      html.shop-boot { background: #12060a; color-scheme: dark; }
-      /* 覆盖 Tailwind 默认的 body 白底，避免首屏白闪；只覆盖颜色，不影响自定义背景图 */
+      html.shop-boot {
+        background: #12060a;
+        color-scheme: dark;
+      }
       html.shop-boot body {
         margin: 0;
         background-color: #12060a !important;
         min-height: 100vh;
         min-height: 100dvh;
       }
-      html.shop-boot #root { min-height: 100vh; min-height: 100dvh; }
-      html.shop-boot #boot { min-height: 100vh; min-height: 100dvh; }
-      /* Via 取「视图左上角 1px」当工具栏色。实测：DD 站取到的是它的深蓝 #14142A，能上色；
-         我们页面原本是近黑 #12060a，Via 不上色。这里钉一个 3×3 的 #14142a 取色点试试 */
+      html.shop-boot #root, html.shop-boot #boot { min-height: 100vh; min-height: 100dvh; }
+      /* 加载首屏：和成品页同一套深红氛围 */
+      html.shop-boot #boot {
+        background:
+          radial-gradient(62% 46% at 50% 38%, rgba(194, 60, 40, .30), transparent 72%),
+          radial-gradient(100% 70% at 50% 100%, rgba(90, 16, 18, .55), transparent 70%),
+          #12060a;
+      }
+      /* Via 取「视图左上角 1px」当工具栏颜色：钉一个 3×3 深红取色点（亮度接近 DD 的 #14142a，色相跟本页一致） */
       html.shop-boot #vl {
         position: fixed; top: 0; left: 0;
         width: 3px; height: 3px;
-        background: #14142a;
+        background: #2b1016;
         z-index: 2147483647;
         pointer-events: none;
       }
     </style>
   </head>
   <body>
-    <div id="root"><div id="boot">玄武盒子 · 加载中…</div></div>
+    <div id="root">
+      <div id="boot">
+        <div>
+          <div class="boot-title">玄武盒子</div>
+          <div class="boot-sub">正在进入…</div>
+        </div>
+      </div>
+    </div>
     <div id="vl" aria-hidden="true"></div>
     <script type="module" src="/src/web/main.tsx"></script>
   </body>
