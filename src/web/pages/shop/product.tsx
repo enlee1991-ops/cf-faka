@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { Loader2, Minus, Package, Plus, TicketPercent } from "lucide-react";
+import { Loader2, Minus, Package, Plus, Share2, TicketPercent } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -143,6 +143,31 @@ export default function ProductPage() {
               <Badge variant="secondary">{p.delivery_type === "manual" ? "人工发货" : "自动发货"}</Badge>
               <Badge variant="outline">{stock <= 0 ? "已售罄" : stock >= 999999 ? "库存充足" : `库存 ${stock}`}</Badge>
               {p.sales > 0 && <Badge variant="outline">已售 {p.sales}</Badge>}
+              <button
+                type="button"
+                title="复制商品链接"
+                aria-label="复制商品链接"
+                onClick={() => {
+                  const url = location.href;
+                  const ok = () => toast.success("商品链接已复制");
+                  const fail = () => toast.error("复制失败，请长按地址栏复制");
+                  if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(url).then(ok, fail);
+                  } else {
+                    const ta = document.createElement("textarea");
+                    ta.value = url;
+                    ta.style.position = "fixed";
+                    ta.style.opacity = "0";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand("copy") ? ok() : fail(); } catch { fail(); }
+                    ta.remove();
+                  }
+                }}
+                className="text-muted-foreground hover:text-foreground hover:border-primary/60 inline-flex size-6 items-center justify-center rounded-full border transition-colors"
+              >
+                <Share2 className="size-3.5" />
+              </button>
             </div>
             <CardTitle className="text-xl leading-snug">{p.name}</CardTitle>
             {p.summary && <p className="text-muted-foreground text-sm">{p.summary}</p>}

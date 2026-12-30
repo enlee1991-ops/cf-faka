@@ -269,8 +269,14 @@ function ProductItem({ p, theme, layout }: { p: CatalogProduct; theme: Theme; la
       ) : (
         <div className="flex size-full items-center justify-center"><Package className="text-muted-foreground size-8" /></div>
       )}
-      {theme.showBadge && layout.cardStyle !== "list" && (
+      {theme.showBadge && layout.cardStyle !== "list" && !soldOut && (
         <Badge variant="secondary" className="absolute top-2 left-2">{p.delivery_type === "manual" ? "人工发货" : "自动发货"}</Badge>
+      )}
+      {/* 售罄斜标（仿异次元发卡 soldout-ribbon） */}
+      {soldOut && layout.cardStyle !== "list" && (
+        <div className="pointer-events-none absolute top-3 -right-10 rotate-45 bg-[#e5484d] px-10 py-0.5 text-center text-[11px] font-semibold tracking-widest text-white shadow-[0_4px_12px_rgba(229,72,77,0.4)]">
+          售罄
+        </div>
       )}
     </div>
   );
@@ -282,40 +288,52 @@ function ProductItem({ p, theme, layout }: { p: CatalogProduct; theme: Theme; la
     </div>
   );
 
-  if (layout.cardStyle === "list")
-    return (
-      <Link to={`/product/${p.id}`} className={cn("group", soldOut && "opacity-60")}>
-        <Card className="flex-row items-center gap-4 p-3 transition-shadow group-hover:shadow-md">
-          {cover("size-20 shrink-0 rounded-md")}
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h3 className="truncate font-medium">{p.name}</h3>
-            {p.summary && <p className="text-muted-foreground truncate text-xs">{p.summary}</p>}
-            <div className="flex flex-wrap items-end justify-between gap-x-2">{price}<span className="text-muted-foreground text-xs whitespace-nowrap">{meta}</span></div>
-          </div>
-        </Card>
+  // 售罄的商品不可点进详情（仿异次元发卡：售罄卡片不带链接），其余正常跳转
+  const minimal = layout.cardStyle === "minimal";
+  const wrap = (content: React.ReactNode) =>
+    soldOut ? (
+      <div aria-disabled="true" title="该商品已售罄" className={cn("cursor-not-allowed select-none opacity-60 grayscale-[0.3]", minimal && "flex flex-col gap-2")}>
+        {content}
+      </div>
+    ) : (
+      <Link to={`/product/${p.id}`} className={cn("group", minimal && "flex flex-col gap-2")}>
+        {content}
       </Link>
     );
 
-  if (layout.cardStyle === "minimal")
-    return (
-      <Link to={`/product/${p.id}`} className={cn("group flex flex-col gap-2", soldOut && "opacity-60")}>
+  if (layout.cardStyle === "list")
+    return wrap(
+      <Card className="flex-row items-center gap-4 p-3 transition-all duration-200 group-hover:shadow-lg">
+        {cover("size-20 shrink-0 rounded-md")}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <h3 className="truncate font-medium">{p.name}</h3>
+            {soldOut && <Badge variant="secondary" className="shrink-0">已售罄</Badge>}
+          </div>
+          {p.summary && <p className="text-muted-foreground truncate text-xs">{p.summary}</p>}
+          <div className="flex flex-wrap items-end justify-between gap-x-2">{price}<span className="text-muted-foreground text-xs whitespace-nowrap">{meta}</span></div>
+        </div>
+      </Card>,
+    );
+
+  if (minimal)
+    return wrap(
+      <>
         {cover("rounded-lg", { aspectRatio: layout.imageRatio })}
         <h3 className="line-clamp-2 text-sm leading-snug font-medium">{p.name}</h3>
         <div className="flex flex-wrap items-end justify-between gap-x-2">{price}<span className="text-muted-foreground text-xs whitespace-nowrap">{meta}</span></div>
-      </Link>
+      </>,
     );
 
-  return (
-    <Link to={`/product/${p.id}`} className={cn("group", soldOut && "opacity-60")}>
-      <Card className="h-full gap-0 overflow-hidden py-0 transition-shadow group-hover:shadow-md">
-        {cover("", { aspectRatio: layout.imageRatio })}
-        <CardContent className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="line-clamp-2 leading-snug font-medium">{p.name}</h3>
-          {p.summary && <p className="text-muted-foreground line-clamp-1 text-xs">{p.summary}</p>}
-          <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 pt-1">{price}<span className="text-muted-foreground text-xs whitespace-nowrap">{meta}</span></div>
-        </CardContent>
-      </Card>
-    </Link>
+  return wrap(
+    <Card className="h-full gap-0 overflow-hidden py-0 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg">
+      {cover("", { aspectRatio: layout.imageRatio })}
+      <CardContent className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="line-clamp-2 leading-snug font-medium">{p.name}</h3>
+        {p.summary && <p className="text-muted-foreground line-clamp-1 text-xs">{p.summary}</p>}
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 pt-1">{price}<span className="text-muted-foreground text-xs whitespace-nowrap">{meta}</span></div>
+      </CardContent>
+    </Card>,
   );
 }
 

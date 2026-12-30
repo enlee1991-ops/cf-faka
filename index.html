@@ -23,7 +23,9 @@
           document.documentElement.classList.add("shop-boot");
           var saved = null;
           try { saved = localStorage.getItem("faka_theme"); } catch (e2) {}
-          if (saved !== "light") document.documentElement.classList.add("dark");
+          // 没选过 → 默认深色；选了「auto/跟随系统」→ 按手机系统深浅色
+          var dark = saved === "dark" || saved === null || (saved === "auto" && !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
         }
       } catch (e) {}
     </script>
