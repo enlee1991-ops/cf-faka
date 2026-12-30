@@ -75,7 +75,16 @@ const app = createApp(
   (c) => c.env.DB,
 );
 // 其余请求交给静态资源（内置 React 前台，SPA 回退由 assets.not_found_handling 处理）
-app.all("*", (c) => (c.env as Env).ASSETS.fetch(c.req.raw));
+// 带哈希的 /assets/* 由 Worker 加上长缓存头：浏览器永久缓存，二次访问不再回源校验（省掉每次访问的 304 往返）
+app.all("*", async (c) => {
+  const res = await (c.env as Env).ASSETS.fetch(c.req.raw);
+  if (c.req.path.startsWith("/assets/")) {
+    const h = new Headers(res.headers);
+    h.set("cache-control", "public, max-age=31536000, immutable");
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  }
+  return res;
+});
 
 export default {
   fetch: app.fetch,
