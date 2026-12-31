@@ -57,7 +57,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         setMode(next);
       }}
       className={cn(
-        "border-border/80 text-muted-foreground hover:text-foreground hover:border-primary/60 inline-flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors",
+        "border-border bg-card/60 text-foreground hover:border-primary inline-flex size-10 shrink-0 items-center justify-center rounded-full border transition-transform duration-300 hover:rotate-[15deg]",
         className,
       )}
     >

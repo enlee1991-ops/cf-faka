@@ -79,7 +79,7 @@ export function PageBlocks({ blocks, theme, catalog, loading }: { blocks: Block[
     return <div className="text-muted-foreground rounded-xl border-2 border-dashed py-24 text-center text-sm">从左侧拖入组件开始装修</div>;
 
   return (
-    <div ref={root} className="space-y-6">
+    <div ref={root} className="space-y-10 md:space-y-16">
       {visible.map((b) => {
         const content = <BlockView block={b} theme={theme} catalog={catalog} loading={loading} />;
         if (!preview) return <div key={b.id}>{content}</div>;
